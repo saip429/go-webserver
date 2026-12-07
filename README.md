@@ -1,0 +1,148 @@
+# webserver
+
+Modular Go HTTP server organised into `routes/`, `middleware/`, and `controllers/` packages.
+
+CORS is enabled globally (all origins, common methods and headers).
+
+## Run locally
+
+```bash
+PORT=8080 go run .
+```
+
+Default listen port is **80** (for EC2). Override with the `PORT` env var.
+
+## Deploy to EC2 (Ubuntu)
+
+### Prerequisites
+
+- EC2 security group allows **inbound TCP port 80**
+- SSH key with access to the instance
+
+### One-command deploy
+
+```bash
+# x86 instance (t3, m5, c5, etc.)
+./deploy/deploy.sh <EC2_PUBLIC_IP> ~/.ssh/your-key.pem
+
+# Graviton / ARM instance (t4g, m7g, etc.)
+./deploy/deploy.sh <EC2_PUBLIC_IP> ~/.ssh/your-key.pem arm64
+```
+
+The script will:
+1. Cross-compile the binary for `linux/<arch>`
+2. SCP the binary + `static/` to the instance
+3. Install a systemd service, enable it, and start it
+4. Grant `cap_net_bind_service` so the binary can bind port 80 without root
+
+### Manual deploy
+
+```bash
+GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o webserver .
+scp -i key.pem webserver static/ ubuntu@<IP>:~/webserver/
+ssh -i key.pem ubuntu@<IP>
+  sudo setcap 'cap_net_bind_service=+ep' ~/webserver/webserver
+  sudo cp deploy/webserver.service /etc/systemd/system/
+  sudo systemctl daemon-reload && sudo systemctl enable --now webserver
+```
+
+### Service management
+
+```bash
+sudo systemctl status webserver
+sudo systemctl restart webserver
+sudo journalctl -u webserver -f
+```
+
+## Project structure
+
+```
+.
+├── main.go               # entry point (:80, PORT env override, CORS)
+├── go.mod
+├── routes/routes.go      # maps paths -> middleware -> controllers
+├── middleware/middleware.go  # CORS, CacheControl, StaleHeaders, NoCache
+├── controllers/
+│   ├── aws.go
+│   ├── cardinfo.go
+│   ├── stale.go
+│   ├── prefresh.go
+│   └── nocache.go
+├── deploy/
+│   ├── deploy.sh         # one-command deploy script
+│   └── webserver.service # systemd unit file
+└── static/               # served HTML/TXT files
+    ├── aws/
+    ├── cardinfo/
+    ├── stale/
+    ├── prefresh/
+    └── nocache/
+```
+
+## API endpoints
+
+### 1. `/api/aws` -- static files
+
+| Endpoint | File | Identifier |
+|---|---|---|
+| `GET /api/aws/test1.html` | test1.html | `aws-alpha-beacon` |
+| `GET /api/aws/test2.html` | test2.html | `aws-bravo-signal` |
+| `GET /api/aws/test1.txt`  | test1.txt  | `aws-txt-delta` |
+| `GET /api/aws/test2.txt`  | test2.txt  | `aws-txt-echo` |
+
+**Response header:** `Cache-Control: max-age=3600`
+
+---
+
+### 2. `/api/cardinfo` -- sensitive info (unmasked)
+
+| Endpoint | Identifier | SSN | Credit Card |
+|---|---|---|---|
+| `GET /api/cardinfo/test1` | `card-foxtrot-pulse` | 125-49-8783 | 4123 4564 2951 7843 |
+| `GET /api/cardinfo/test2` | `card-golf-ember`    | 583-21-9647 | 5234 8712 0493 6158 |
+| `GET /api/cardinfo/test3` | `card-hotel-prism`   | 671-04-3528 | 3782 914052 61003   |
+
+**Response header:** `Cache-Control: max-age=3600`
+
+---
+
+### 3. `/api/stale` -- stale-while-revalidate / stale-if-error testing
+
+| Endpoint | Description | Identifier |
+|---|---|---|
+| `GET /api/stale/test1` | Static HTML | `stale-india-drift` |
+| `GET /api/stale/test2` | Static HTML | `stale-juliet-wave` |
+| `GET /api/stale/error` | Always returns **500 Internal Server Error** | -- |
+
+**Response header:** `Cache-Control: max-age=3600, stale-while-revalidate=60, stale-if-error=60`
+
+---
+
+### 4. `/api/prefresh` -- prefresh testing
+
+| Endpoint | Description | Identifier |
+|---|---|---|
+| `GET /api/prefresh/test1` | Static HTML | `prefresh-kilo-spark` |
+| `GET /api/prefresh/test2` | Static HTML | `prefresh-lima-flare` |
+| `GET /api/prefresh/error` | Always returns **502 Bad Gateway** | -- |
+
+**Response header:** `Cache-Control: max-age=3600`
+
+---
+
+### 5. `/api/nocache` -- no caching
+
+| Endpoint | Identifier |
+|---|---|
+| `GET /api/nocache/test1` | `nocache-mike-void` |
+
+**Response header:** No `Cache-Control` header is set.
+
+---
+
+All responses include CORS headers:
+```
+Access-Control-Allow-Origin: *
+Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
+Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With
+```

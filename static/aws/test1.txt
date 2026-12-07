@@ -1,0 +1,4 @@
+AWS Configuration Report - Test File 1
+Identifier: aws-txt-delta
+Region: us-east-1
+Status: active

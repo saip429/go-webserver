@@ -1,0 +1,15 @@
+[Unit]
+Description=Go Webserver
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/webserver
+ExecStart=/home/ubuntu/webserver/webserver
+Restart=on-failure
+RestartSec=5
+Environment=PORT=80
+
+[Install]
+WantedBy=multi-user.target

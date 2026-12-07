@@ -1,0 +1,4 @@
+AWS Configuration Report - Test File 2
+Identifier: aws-txt-echo
+Region: us-west-2
+Status: active
