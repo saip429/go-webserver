@@ -1,16 +1,18 @@
 # webserver
 
-Modular Go HTTP server organised into `routes/`, `middleware/`, and `controllers/` packages.
-
-CORS is enabled globally (all origins, common methods and headers).
+Go HTTP Server for testing 
 
 ## Run locally
 
 ```bash
-PORT=8080 go run .
-```
+export PORT=8080; go run . 
+``` 
+OR  
+```bash 
+go run .  
+```  
+This uses default port 80 
 
-Default listen port is **80** (for EC2). Override with the `PORT` env var.
 
 ## Deploy to EC2 (Ubuntu)
 
@@ -52,13 +54,14 @@ ssh -i key.pem ubuntu@<IP>
 sudo systemctl status webserver
 sudo systemctl restart webserver
 sudo journalctl -u webserver -f
-```
+```  
+
 
 ## Project structure
 
 ```
 .
-├── main.go               # entry point (:80, PORT env override, CORS, logger)
+├── main.go               # entry point logger)
 ├── go.mod
 ├── routes/routes.go      # maps paths -> middleware -> controllers
 ├── middleware/
@@ -80,11 +83,14 @@ sudo journalctl -u webserver -f
     ├── aws/
     ├── cardinfo/
     ├── stale/
-    ├── prefresh/          # includes different_a.html, different_b.html
+    ├── prefresh/          
     └── nocache/
 ```
 
-## API endpoints
+## API endpoints  
+
+healthcheck- `/health` -- returns 200 OK  
+
 
 ### 1. `/api/aws` -- static files
 
@@ -168,6 +174,9 @@ Access-Control-Allow-Origin: *
 Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
 Access-Control-Allow-Headers: Content-Type, Authorization, X-Forwarded-For
 ```
+
+## Customization-   
+The response headers can be edited in middleware.go 
 
 ## Logging
 
