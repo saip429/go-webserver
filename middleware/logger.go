@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -22,11 +23,13 @@ func (rr *responseRecorder) WriteHeader(code int) {
 }
 
 // Logger is a middleware that writes one line per request to a log file.
+// Health check requests (/health) are sampled at 1-in-5 to reduce noise.
 //
 // Format: 2024-01-15T10:30:00Z | 192.168.1.1 | GET /api/prefresh/test1 | 200
 type Logger struct {
-	logger *log.Logger
-	file   *os.File
+	logger       *log.Logger
+	file         *os.File
+	healthCount  atomic.Uint64 // counter for /health sampling
 }
 
 // NewLogger creates a Logger that appends to the given file path.
@@ -48,10 +51,19 @@ func (l *Logger) Close() error {
 }
 
 // Wrap returns an http.Handler that logs every request then delegates to next.
+// Health check requests are sampled: only 1 out of every 5 is logged.
 func (l *Logger) Wrap(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		rec := &responseRecorder{ResponseWriter: w, statusCode: http.StatusOK}
 		next.ServeHTTP(rec, r)
+
+		// Sample /health logs: log only every 5th request.
+		if r.URL.Path == "/health" {
+			n := l.healthCount.Add(1)
+			if n%5 != 0 {
+				return
+			}
+		}
 
 		clientIP := clientIPFromRequest(r)
 		l.logger.Printf("%s | %s | %s %s | %d",
