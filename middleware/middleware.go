@@ -1,6 +1,9 @@
 package middleware
 
-import "net/http"
+import (
+	"fmt"
+	"net/http"
+)
 
 // CORS sets permissive cross-origin headers on every response and handles
 // preflight OPTIONS requests.
@@ -25,6 +28,17 @@ func CacheControl(next http.Handler) http.Handler {
 		w.Header().Set("Cache-Control", "max-age=3600")
 		next.ServeHTTP(w, r)
 	})
+}
+
+// CacheControlWithTTL returns a middleware that sets Cache-Control with the
+// given max-age in seconds.
+func CacheControlWithTTL(seconds int) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Cache-Control", fmt.Sprintf("max-age=%d", seconds))
+			next.ServeHTTP(w, r)
+		})
+	}
 }
 
 // StaleHeaders sets stale-while-revalidate and stale-if-error directives

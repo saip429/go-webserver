@@ -58,10 +58,14 @@ sudo journalctl -u webserver -f
 
 ```
 .
-├── main.go               # entry point (:80, PORT env override, CORS)
+├── main.go               # entry point (:80, PORT env override, CORS, logger)
 ├── go.mod
 ├── routes/routes.go      # maps paths -> middleware -> controllers
-├── middleware/middleware.go  # CORS, CacheControl, StaleHeaders, NoCache
+├── middleware/
+│   ├── middleware.go      # CORS, CacheControl, CacheControlWithTTL, StaleHeaders, NoCache
+│   ├── timegate.go        # per-client timer: 200 then 5XX
+│   ├── contentswap.go     # per-client content swap at 90% of TTL
+│   └── logger.go          # request logger → server.log
 ├── controllers/
 │   ├── aws.go
 │   ├── cardinfo.go
@@ -71,11 +75,12 @@ sudo journalctl -u webserver -f
 ├── deploy/
 │   ├── deploy.sh         # one-command deploy script
 │   └── webserver.service # systemd unit file
-└── static/               # served HTML/TXT files
+├── server.log            # runtime request log (gitignored)
+└── static/
     ├── aws/
     ├── cardinfo/
     ├── stale/
-    ├── prefresh/
+    ├── prefresh/          # includes different_a.html, different_b.html
     └── nocache/
 ```
 
@@ -124,9 +129,26 @@ sudo journalctl -u webserver -f
 |---|---|---|
 | `GET /api/prefresh/test1` | Static HTML | `prefresh-kilo-spark` |
 | `GET /api/prefresh/test2` | Static HTML | `prefresh-lima-flare` |
-| `GET /api/prefresh/error` | Always returns **502 Bad Gateway** | -- |
+| `GET /api/prefresh/error` | TimeGate (see below) | -- |
+| `GET /api/prefresh/different.html` | ContentSwap (see below) | `prefresh-november-original` / `prefresh-oscar-refreshed` |
 
-**Response header:** `Cache-Control: max-age=3600`
+**Response header:** `Cache-Control: max-age=100`
+
+**TimeGate on `/api/prefresh/error`** (per client IP via `X-Forwarded-For`):
+
+| Window | Time from first request | Response |
+|---|---|---|
+| Phase 1 | 0 – 30s | 200 OK with HTML content |
+| Phase 2 | 30s – 110s | 502 Bad Gateway |
+| Reset | > 110s | Timer clears, next request starts Phase 1 again |
+
+**ContentSwap on `/api/prefresh/different.html`** (per client IP via `X-Forwarded-For`, TTL=100s):
+
+| Phase | Window | Content |
+|---|---|---|
+| Phase 1 | 0 – 90s (90% of TTL) | Version A — `prefresh-november-original` |
+| Phase 2 | 90s – 110s (TTL + 10s) | Version B — `prefresh-oscar-refreshed` |
+| Reset | > 110s | Client state cleared, next request starts Phase 1 again |
 
 ---
 
@@ -144,5 +166,21 @@ All responses include CORS headers:
 ```
 Access-Control-Allow-Origin: *
 Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
-Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With
+Access-Control-Allow-Headers: Content-Type, Authorization, X-Forwarded-For
+```
+
+## Logging
+
+Every request is logged to `server.log` (created next to the binary). Format:
+
+```
+2026-12-07T10:30:00Z | 192.168.1.1 | GET /api/prefresh/test1 | 200
+2026-12-07T10:30:05Z | 192.168.1.1 | GET /api/prefresh/error | 502
+```
+
+Fields: `timestamp | client_ip (from X-Forwarded-For) | method path | status_code`
+
+Tail the log on EC2:
+```bash
+tail -f /home/ubuntu/server.log
 ```

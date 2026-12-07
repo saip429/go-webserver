@@ -14,5 +14,10 @@ Thumbs.db
 
 # Go
 vendor/
+
+# SSH keys (never commit)
 *.pem
 *.key
+
+# Runtime logs
+server.log
