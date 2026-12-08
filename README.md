@@ -101,7 +101,7 @@ healthcheck- `/health` -- returns 200 OK
 | `GET /api/aws/test1.txt`  | test1.txt  | `aws-txt-delta` |
 | `GET /api/aws/test2.txt`  | test2.txt  | `aws-txt-echo` |
 
-**Response header:** `Cache-Control: max-age=3600`
+**Response header:** `Cache-Control: max-age=60`
 
 ---
 
@@ -113,7 +113,7 @@ healthcheck- `/health` -- returns 200 OK
 | `GET /api/cardinfo/test2` | `card-golf-ember`    | 583-21-9647 | 5234 8712 0493 6158 |
 | `GET /api/cardinfo/test3` | `card-hotel-prism`   | 671-04-3528 | 3782 914052 61003   |
 
-**Response header:** `Cache-Control: max-age=3600`
+**Response header:** `Cache-Control: max-age=60`
 
 ---
 
@@ -125,7 +125,7 @@ healthcheck- `/health` -- returns 200 OK
 | `GET /api/stale/test2` | Static HTML | `stale-juliet-wave` |
 | `GET /api/stale/error` | Always returns **500 Internal Server Error** | -- |
 
-**Response header:** `Cache-Control: max-age=3600, stale-while-revalidate=60, stale-if-error=60`
+**Response header:** `Cache-Control: max-age=60, stale-while-revalidate=60, stale-if-error=60`
 
 ---
 

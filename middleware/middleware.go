@@ -22,10 +22,10 @@ func CORS(next http.Handler) http.Handler {
 	})
 }
 
-// CacheControl sets Cache-Control: max-age=3600 on every response in the chain.
+// CacheControl sets Cache-Control: max-age=60 on every response in the chain.
 func CacheControl(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "max-age=3600")
+		w.Header().Set("Cache-Control", "max-age=60")
 		next.ServeHTTP(w, r)
 	})
 }
