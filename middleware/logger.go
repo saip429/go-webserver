@@ -1,14 +1,15 @@
 package middleware
 
 import (
-	"fmt"
+	"io"
 	"log"
 	"net"
 	"net/http"
-	"os"
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"gopkg.in/lumberjack.v2"
 )
 
 // responseRecorder wraps http.ResponseWriter to capture the status code.
@@ -25,29 +26,38 @@ func (rr *responseRecorder) WriteHeader(code int) {
 // Logger is a middleware that writes one line per request to a log file.
 // Health check requests (/health) are sampled at 1-in-5 to reduce noise.
 //
+// Log files are automatically rotated by lumberjack when they exceed MaxSize.
+// Old rotated files are compressed and pruned according to MaxBackups / MaxAge.
+//
 // Format: 2024-01-15T10:30:00Z | 192.168.1.1 | GET /api/prefresh/test1 | 200
 type Logger struct {
-	logger       *log.Logger
-	file         *os.File
-	healthCount  atomic.Uint64 // counter for /health sampling
+	logger      *log.Logger
+	writer      io.WriteCloser
+	healthCount atomic.Uint64 // counter for /health sampling
 }
 
-// NewLogger creates a Logger that appends to the given file path.
+// NewLogger creates a Logger that appends to the given file path with
+// automatic log rotation. Logs are rotated when a file reaches 50 MB,
+// up to 5 compressed backups are kept, and backups older than 30 days
+// are removed.
 // Call Close() when the server shuts down to flush the file.
 func NewLogger(path string) (*Logger, error) {
-	f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
-	if err != nil {
-		return nil, fmt.Errorf("open log file: %w", err)
+	lj := &lumberjack.Logger{
+		Filename:   path,
+		MaxSize:    50, // megabytes
+		MaxBackups: 5,
+		MaxAge:     30, // days
+		Compress:   true,
 	}
 	return &Logger{
-		logger: log.New(f, "", 0), // no prefix; we format our own timestamps
-		file:   f,
+		logger: log.New(lj, "", 0), // no prefix; we format our own timestamps
+		writer: lj,
 	}, nil
 }
 
 // Close flushes and closes the underlying log file.
 func (l *Logger) Close() error {
-	return l.file.Close()
+	return l.writer.Close()
 }
 
 // Wrap returns an http.Handler that logs every request then delegates to next.
