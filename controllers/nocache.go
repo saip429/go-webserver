@@ -15,5 +15,5 @@ func NewNoCacheController(staticDir string) *NoCacheController {
 }
 
 func (c *NoCacheController) ServeTest1(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "test1.html", "text/html")
+	serveFile(w, r, c.staticDir, "test1.html")
 }

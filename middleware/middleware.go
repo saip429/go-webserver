@@ -22,32 +22,33 @@ func CORS(next http.Handler) http.Handler {
 	})
 }
 
-// CacheControl sets Cache-Control: max-age=60 on every response in the chain.
-func CacheControl(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "max-age=60")
-		next.ServeHTTP(w, r)
-	})
-}
+// CacheControl returns middleware that sets a Cache-Control header.
+// maxAge is required (seconds). staleWhileRevalidate and staleIfError are
+// optional — pass 0 to omit either directive.
+//
+// The header value is computed once when the middleware is created, not on
+// every request.
+//
+// Examples:
+//
+//	CacheControl(60, 0, 0)       → "public, max-age=60"
+//	CacheControl(60, 60, 60)     → "public, max-age=60, stale-while-revalidate=60, stale-if-error=60"
+//	CacheControl(30, 60, 40)     → "public, max-age=30, stale-while-revalidate=60, stale-if-error=40"
+func CacheControl(maxAge, staleWhileRevalidate, staleIfError int) func(http.Handler) http.Handler {
+	value := fmt.Sprintf("public, max-age=%d", maxAge)
+	if staleWhileRevalidate > 0 {
+		value += fmt.Sprintf(", stale-while-revalidate=%d", staleWhileRevalidate)
+	}
+	if staleIfError > 0 {
+		value += fmt.Sprintf(", stale-if-error=%d", staleIfError)
+	}
 
-// CacheControlWithTTL returns a middleware that sets Cache-Control with the
-// given max-age in seconds.
-func CacheControlWithTTL(seconds int) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Cache-Control", fmt.Sprintf("max-age=%d", seconds))
+			w.Header().Set("Cache-Control", value)
 			next.ServeHTTP(w, r)
 		})
 	}
-}
-
-// StaleHeaders sets stale-while-revalidate and stale-if-error directives
-// alongside max-age in the Cache-Control header.
-func StaleHeaders(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "max-age=60, stale-while-revalidate=60, stale-if-error=60")
-		next.ServeHTTP(w, r)
-	})
 }
 
 // NoCache ensures no Cache-Control header is set (removes any that may have

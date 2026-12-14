@@ -15,11 +15,11 @@ func NewPrefreshController(staticDir string) *PrefreshController {
 }
 
 func (c *PrefreshController) ServeTest1(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "test1.html", "text/html")
+	serveFile(w, r, c.staticDir, "test1.html")
 }
 
 func (c *PrefreshController) ServeTest2(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "test2.html", "text/html")
+	serveFile(w, r, c.staticDir, "test2.html")
 }
 
 // ServeErrorOK is the Phase 1 handler — returns 200 OK with HTML content.
@@ -35,10 +35,10 @@ func (c *PrefreshController) ServeErrorOK(w http.ResponseWriter, r *http.Request
 
 // ServeDifferentA serves Version A (original) of the content-swap page.
 func (c *PrefreshController) ServeDifferentA(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "different_a.html", "text/html")
+	serveFile(w, r, c.staticDir, "different_a.html")
 }
 
 // ServeDifferentB serves Version B (refreshed) of the content-swap page.
 func (c *PrefreshController) ServeDifferentB(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "different_b.html", "text/html")
+	serveFile(w, r, c.staticDir, "different_b.html")
 }

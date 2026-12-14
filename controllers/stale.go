@@ -16,11 +16,11 @@ func NewStaleController(staticDir string) *StaleController {
 }
 
 func (c *StaleController) ServeTest1(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "test1.html", "text/html")
+	serveFile(w, r, c.staticDir, "test1.html")
 }
 
 func (c *StaleController) ServeTest2(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "test2.html", "text/html")
+	serveFile(w, r, c.staticDir, "test2.html")
 }
 
 // ServeError always returns a 500 Internal Server Error.

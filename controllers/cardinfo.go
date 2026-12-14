@@ -16,13 +16,13 @@ func NewCardInfoController(staticDir string) *CardInfoController {
 }
 
 func (c *CardInfoController) ServeTest1(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "test1.html", "text/html")
+	serveFile(w, r, c.staticDir, "test1.html")
 }
 
 func (c *CardInfoController) ServeTest2(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "test2.html", "text/html")
+	serveFile(w, r, c.staticDir, "test2.html")
 }
 
 func (c *CardInfoController) ServeTest3(w http.ResponseWriter, r *http.Request) {
-	serveFile(w, r, c.staticDir, "test3.html", "text/html")
+	serveFile(w, r, c.staticDir, "test3.html")
 }
