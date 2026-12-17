@@ -39,8 +39,8 @@ func Register(mux *http.ServeMux, staticDir string) {
 	mux.Handle("/api/prefresh/test1", prefreshCache(http.HandlerFunc(prefresh.ServeTest1)))
 	mux.Handle("/api/prefresh/test2", prefreshCache(http.HandlerFunc(prefresh.ServeTest2)))
 
-	// /api/prefresh/error — TimeGate: 0-30s → 200 OK, 30-110s → 502, then resets.
-	timegate := middleware.NewTimeGate()
+	// /api/prefresh/error — TimeGate: 0-TTL/2s → 200 OK, TTL/2-> TTL +10s → 502, then resets.
+	timegate := middleware.NewTimeGate(200 * time.Second)
 	mux.Handle("/api/prefresh/error", prefreshCache(timegate.Wrap(http.HandlerFunc(prefresh.ServeErrorOK))))
 
 	// /api/prefresh/different.html — ContentSwap (TTL=100s):

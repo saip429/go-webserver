@@ -21,12 +21,12 @@ type TimeGate struct {
 	errorWindow time.Duration // Phase 2 length (measured from start, not from okWindow end)
 }
 
-// NewTimeGate returns a TimeGate with a 30s OK window and 110s total cycle.
-func NewTimeGate() *TimeGate {
+// NewTimeGate returns a TimeGate with a TTL/2 seconds OK window and 110s total cycle.
+func NewTimeGate(TTL time.Duration) *TimeGate {
 	return &TimeGate{
 		clients:     make(map[string]time.Time),
-		okWindow:    30 * time.Second,
-		errorWindow: 110 * time.Second,
+		okWindow:    (TTL / 2) * time.Second,
+		errorWindow: (TTL + 10) * time.Second,
 	}
 }
 
@@ -42,7 +42,7 @@ func (tg *TimeGate) Wrap(next http.Handler) http.Handler {
 
 		elapsed := now.Sub(start)
 
-		// New client, or timer expired (>110s) → start a fresh Phase 1.
+		// New client, or timer expired (>TTL + 10s) → start a fresh Phase 1.
 		if !exists || elapsed > tg.errorWindow {
 			tg.mu.Lock()
 			tg.clients[clientIP] = now
@@ -52,13 +52,13 @@ func (tg *TimeGate) Wrap(next http.Handler) http.Handler {
 			return
 		}
 
-		// Phase 1: within the first 30s → 200 OK.
+		// Phase 1: within the first TTL/2s → 200 OK.
 		if elapsed <= tg.okWindow {
 			next.ServeHTTP(w, r)
 			return
 		}
 
-		// Phase 2: 30s–110s → 502.
+		// Phase 2: TT/2s–(TTL + 10s) → 502.
 		http.Error(w, "502 Bad Gateway", http.StatusBadGateway)
 	})
 }
