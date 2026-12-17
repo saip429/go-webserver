@@ -54,6 +54,14 @@ func Register(mux *http.ServeMux, staticDir string) {
 	)
 	mux.Handle("/api/prefresh/different.html", prefreshCache(swap))
 
+	// --- /api/home (Cache-Control: public, max-age=60) ---
+	// Serves the same home page content with minor per-device differences
+	// (colour scheme, theme, card aspect-ratio) based on the Referer header.
+	// Recognised referer values: "Android", "iOS"; everything else gets the
+	// default desktop layout.
+	home := controllers.NewHomeController(staticDir)
+	mux.Handle("/api/home", NormalCache(http.HandlerFunc(home.ServeHome)))
+
 	// --- /api/nocache (no Cache-Control header) ---
 	nocache := controllers.NewNoCacheController(staticDir)
 	mux.Handle("/api/nocache/test1", middleware.NoCache(http.HandlerFunc(nocache.ServeTest1)))

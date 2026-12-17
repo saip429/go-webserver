@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f9d58">
+  <title>Home</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Roboto, "Noto Sans", sans-serif;
+      background-color: #e8f5e9;
+      color: #1b5e20;
+    }
+    .hero {
+      background-color: #0f9d58;
+      color: #ffffff;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 24px; }
+    .hero p  { margin: 0; font-size: 14px; opacity: 0.85; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 24px 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.10);
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 18px; color: #0f9d58; }
+    .card p  { margin: 0; font-size: 13px; line-height: 1.5; }
+    .cta { text-align: center; padding: 20px; }
+    .cta a {
+      display: inline-block;
+      padding: 14px 28px;
+      background: #0f9d58;
+      color: #fff;
+      border-radius: 24px;
+      text-decoration: none;
+      font-size: 14px;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 11px;
+      color: #81c784;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>Welcome Home</h1>
+    <p>Your Android experience — built with Material Design</p>
+    <p>Identifier: home-quebec-android</p>
+  </div>
+  <div class="card-grid">
+    <div class="card">
+      <h2>Dashboard</h2>
+      <p>Swipe between widgets on a single-column feed. Long-press any card to pin it to your home screen.</p>
+    </div>
+    <div class="card">
+      <h2>Notifications</h2>
+      <p>Push notifications with expandable rich previews. Tap to open, swipe to dismiss or snooze.</p>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <p>Material You theming with dynamic color from your wallpaper. Includes battery saver and data usage controls.</p>
+    </div>
+  </div>
+  <div class="cta">
+    <a href="https://play.google.com/store">Get it on Google Play</a>
+  </div>
+  <div class="footer">
+    <p>Platform: Android | Theme: Material Green | Layout: 16:9 cards | Rendering: single-column feed</p>
+  </div>
+</body>
+</html>

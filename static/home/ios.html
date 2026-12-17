@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Home</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, "SF Pro Display", "Helvetica Neue", sans-serif;
+      background-color: #f2f2f7;
+      color: #1c1c1e;
+    }
+    .hero {
+      background-color: #007aff;
+      color: #ffffff;
+      padding: 52px 20px;
+      padding-top: calc(52px + env(safe-area-inset-top, 0px));
+      text-align: center;
+    }
+    .hero h1 { margin: 0 0 10px; font-size: 26px; font-weight: 700; }
+    .hero p  { margin: 0; font-size: 15px; opacity: 0.88; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 28px 20px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      aspect-ratio: 2 / 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .card h2 { margin: 0 0 6px; font-size: 17px; font-weight: 600; color: #007aff; }
+    .card p  { margin: 0; font-size: 13px; line-height: 1.5; color: #3a3a3c; }
+    .cta { text-align: center; padding: 20px; }
+    .cta a {
+      display: inline-block;
+      padding: 14px 28px;
+      background: #007aff;
+      color: #fff;
+      border-radius: 14px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 11px;
+      color: #aeaeb2;
+    }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>Welcome Home</h1>
+    <p>Your iOS experience — crafted for touch and gesture</p>
+    <p>Identifier: home-romeo-ios</p>
+  </div>
+  <div class="card-grid">
+    <div class="card">
+      <h2>Dashboard</h2>
+      <p>Stacked cards with haptic feedback on tap. Use 3D Touch or long-press for quick actions and previews.</p>
+    </div>
+    <div class="card">
+      <h2>Notifications</h2>
+      <p>Grouped alerts in Notification Center with Live Activities support. Swipe left for options, tap to open.</p>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <p>Integrates with iOS system preferences, Face ID authentication, iCloud sync, and Focus mode filters.</p>
+    </div>
+  </div>
+  <div class="cta">
+    <a href="https://apps.apple.com">Download on the App Store</a>
+  </div>
+  <div class="footer">
+    <p>Platform: iOS | Theme: Cupertino Blue | Layout: 2:1 cards | Rendering: stacked with haptics</p>
+  </div>
+</body>
+</html>
