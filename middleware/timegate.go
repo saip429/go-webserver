@@ -25,8 +25,8 @@ type TimeGate struct {
 func NewTimeGate(TTL time.Duration) *TimeGate {
 	return &TimeGate{
 		clients:     make(map[string]time.Time),
-		okWindow:    (TTL / 2) * time.Second,
-		errorWindow: (TTL + 10) * time.Second,
+		okWindow:    TTL / 2,
+		errorWindow: TTL + 10*time.Second,
 	}
 }
 
