@@ -68,6 +68,13 @@ func (cs *ContentSwap) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	cs.handlerB.ServeHTTP(w, r)
 }
 
+// ResetAll clears all client timers (used by /api/admin/reset).
+func (cs *ContentSwap) ResetAll() {
+	cs.mu.Lock()
+	defer cs.mu.Unlock()
+	cs.clients = make(map[string]time.Time)
+}
+
 func (cs *ContentSwap) extractIP(r *http.Request) string {
 	if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
 		ip := strings.TrimSpace(strings.SplitN(xff, ",", 2)[0])

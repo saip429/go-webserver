@@ -63,6 +63,13 @@ func (tg *TimeGate) Wrap(next http.Handler) http.Handler {
 	})
 }
 
+// ResetAll clears all client timers (used by /api/admin/reset).
+func (tg *TimeGate) ResetAll() {
+	tg.mu.Lock()
+	defer tg.mu.Unlock()
+	tg.clients = make(map[string]time.Time)
+}
+
 // clientIP extracts the client IP from X-Forwarded-For (first entry),
 // falling back to RemoteAddr.
 func (tg *TimeGate) clientIP(r *http.Request) string {
