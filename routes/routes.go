@@ -52,7 +52,7 @@ func Register(mux *http.ServeMux, staticDir string) {
 
 	// /api/prefresh/error — TimeGate: 0-TTL/2s → 200 OK, TTL/2-> TTL +10s → 502, then resets.
 	// Also applies CacheServeStale middleware.
-	globalTimeGate = middleware.NewTimeGate(params.TimeGateTTL)
+	globalTimeGate = middleware.NewTimeGate(params.TimeGateTTL, params.ResetOffset)
 	mux.Handle("/api/prefresh/error", CacheServeStale(globalTimeGate.Wrap(http.HandlerFunc(prefresh.ServeErrorOK))))
 
 	// /api/prefresh/different.html — ContentSwap (TTL=100s):
@@ -61,6 +61,7 @@ func Register(mux *http.ServeMux, staticDir string) {
 	//   > 110s:            Reset → back to Version A
 	globalContentSwap = middleware.NewContentSwap(
 		params.ContentSwapTTL,
+		params.ResetOffset,
 		http.HandlerFunc(prefresh.ServeDifferentA),
 		http.HandlerFunc(prefresh.ServeDifferentB),
 	)

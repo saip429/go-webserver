@@ -11,8 +11,8 @@ import (
 // TimeGate tracks per-client timers using the X-Forwarded-For header.
 //
 // Phase 1 (0–30s from first request): passes through to the wrapped handler (200).
-// Phase 2 (30–110s): returns 502 Bad Gateway directly.
-// After 110s the timer resets and the next request starts Phase 1 again.
+// Phase 2 (TTL/2 – TTL+resetOffset): returns 502 Bad Gateway directly.
+// After TTL+resetOffset the timer resets and the next request starts Phase 1 again.
 type TimeGate struct {
 	mu      sync.RWMutex
 	clients map[string]time.Time
@@ -21,12 +21,14 @@ type TimeGate struct {
 	errorWindow time.Duration // Phase 2 length (measured from start, not from okWindow end)
 }
 
-// NewTimeGate returns a TimeGate with a TTL/2 seconds OK window and 110s total cycle.
-func NewTimeGate(TTL time.Duration) *TimeGate {
+// NewTimeGate returns a TimeGate with a TTL/2 OK window.
+// The error window extends from TTL/2 to TTL+resetOffset, after which
+// the per-client timer resets and the next request starts Phase 1 again.
+func NewTimeGate(TTL, resetOffset time.Duration) *TimeGate {
 	return &TimeGate{
 		clients:     make(map[string]time.Time),
 		okWindow:    TTL / 2,
-		errorWindow: TTL + 10*time.Second,
+		errorWindow: TTL + resetOffset,
 	}
 }
 
@@ -42,7 +44,7 @@ func (tg *TimeGate) Wrap(next http.Handler) http.Handler {
 
 		elapsed := now.Sub(start)
 
-		// New client, or timer expired (>TTL + 10s) → start a fresh Phase 1.
+		// New client, or timer expired (>TTL + resetOffset) → start a fresh Phase 1.
 		if !exists || elapsed > tg.errorWindow {
 			tg.mu.Lock()
 			tg.clients[clientIP] = now
@@ -58,7 +60,7 @@ func (tg *TimeGate) Wrap(next http.Handler) http.Handler {
 			return
 		}
 
-		// Phase 2: TT/2s–(TTL + 10s) → 502.
+		// Phase 2: TTL/2 – (TTL + resetOffset) → 502.
 		http.Error(w, "502 Bad Gateway", http.StatusBadGateway)
 	})
 }

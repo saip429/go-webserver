@@ -14,7 +14,7 @@ import (
 //
 //	Phase 1:  0  →  90% of TTL   →  handlerA  (original content)
 //	Phase 2:  90% of TTL  →  TTL + 10s  →  handlerB  (changed content)
-//	Reset:    > TTL + 10s  →  client state cleared, next request starts Phase 1
+//	Reset:    > TTL + resetOffset  →  client state cleared, next request starts Phase 1
 type ContentSwap struct {
 	mu       sync.RWMutex
 	clients  map[string]time.Time
@@ -27,14 +27,14 @@ type ContentSwap struct {
 
 // NewContentSwap creates a ContentSwap middleware.
 // ttl is the cache TTL (e.g. 100s). The swap point is computed as 0.9*ttl and
-// the reset point as ttl+10s.
-func NewContentSwap(ttl time.Duration, handlerA, handlerB http.Handler) *ContentSwap {
+// the reset point as ttl+resetOffset.
+func NewContentSwap(ttl, resetOffset time.Duration, handlerA, handlerB http.Handler) *ContentSwap {
 	return &ContentSwap{
 		clients:  make(map[string]time.Time),
 		handlerA: handlerA,
 		handlerB: handlerB,
 		swapAt:   time.Duration(float64(ttl) * 0.9),
-		resetAt:  ttl + 10*time.Second,
+		resetAt:  ttl + resetOffset,
 	}
 }
 

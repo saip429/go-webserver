@@ -17,16 +17,22 @@ type CacheParams struct {
 	CacheServeStaleIfError         int
 
 	// TimeGateTTL: total cycle duration for /api/prefresh/error timegate
-	// Phase 1: 0 → TTL/2s (200 OK)
-	// Phase 2: TTL/2s → TTL+10s (502 Bad Gateway)
-	// After TTL+10s, timer resets
+	// Phase 1: 0 → TTL/2 (200 OK)
+	// Phase 2: TTL/2 → TTL+ResetOffset (502 Bad Gateway)
+	// After TTL+ResetOffset, timer resets
 	TimeGateTTL time.Duration
 
 	// ContentSwapTTL: total cycle duration for /api/prefresh/different.html
 	// Phase 1: 0 → 90% of TTL (Version A)
-	// Phase 2: 90% of TTL → TTL+10s (Version B)
-	// After TTL+10s, timer resets
+	// Phase 2: 90% of TTL → TTL+ResetOffset (Version B)
+	// After TTL+ResetOffset, timer resets
 	ContentSwapTTL time.Duration
+
+	// ResetOffset: duration added to TTL to determine when the timegate
+	// and content-swap per-client timers reset back to Phase 1.
+	// Must outlast max-age + stale-if-error for 5XX to be visible
+	// through a CDN that honours stale-if-error.
+	ResetOffset time.Duration
 
 	// AdminResetPassword: X-Auth header value required to call /api/admin/reset
 	AdminResetPassword string
@@ -42,6 +48,7 @@ func DefaultCacheParams() *CacheParams {
 		CacheServeStaleIfError:         60,
 		TimeGateTTL:                    300 * time.Second,
 		ContentSwapTTL:                 300 * time.Second,
+		ResetOffset:                    10 * time.Second,
 		AdminResetPassword:             "pwd",
 	}
 }
